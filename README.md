@@ -248,6 +248,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔗 Links
 
 - [Developer documentation](https://nexastellar.github.io/soroban-payment-gateway/)
+- [Changelog](CHANGELOG.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Soroban Docs](https://soroban.stellar.org/docs)
 - [Stellar Network](https://stellar.org)
 - [Report Issues](https://github.com/NexaStellar/soroban-payment-gateway/issues)
@@ -256,8 +259,8 @@ The documentation site is maintained in [`docs/`](docs/). GitHub Pages must be e
 
 ## 🙏 Acknowledgments
 
-Built for the Stellar ecosystem. NexaStellar intends to apply this repository to the Drips Wave program; approval is pending.
+Built for the Stellar ecosystem. Scoped contribution tasks are drafted in [ISSUES.md](ISSUES.md).
 
 ---
 
-**Maintained by NexaStellar** | [Website](https://nexastellar.dev) | [GitHub](https://github.com/NexaStellar)
+**Maintained by NexaStellar** | [Organization](https://github.com/NexaStellar) | [Issues](https://github.com/NexaStellar/soroban-payment-gateway/issues)
