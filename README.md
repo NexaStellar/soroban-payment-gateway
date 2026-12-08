@@ -15,11 +15,11 @@ The [Soroban Payment Gateway documentation site](https://nexastellar.github.io/s
 - **Token payments**: Transfer Soroban token-contract balances directly from a payer to a registered merchant and the admin fee recipient
 - **Idempotent order IDs**: A merchant order can only be paid once, so client retries cannot double-charge a payer
 - **Escrow**: Hold tokens in the contract until the buyer releases early, anyone releases after the deadline, or the seller refunds the buyer
-- **Merchant registry**: Admin registration and per-merchant volume/count tracking
+- **Merchant registry**: Admin registration, activation controls, and per-merchant volume/count tracking
 - **Platform fee**: Admin-configurable fee in basis points, capped at 10,000 (100%)
 - **Events and records**: Emit lifecycle events and store payment and escrow details
 
-The contract currently has no dispute resolution, subscriptions, merchant update/deactivation API, or on-chain refund-request flow.
+The contract currently has no dispute resolution, subscriptions, merchant profile update API, or on-chain refund-request flow.
 
 ## 🏗️ Architecture
 
@@ -49,6 +49,17 @@ The contract currently has no dispute resolution, subscriptions, merchant update
 - **Assets:** The contract calls the Soroban token interface. It does not support arbitrary Stellar assets unless they are exposed through a compatible token contract.
 - **Trust:** The admin receives platform fees and can set the fee up to 100%. Escrow has no dispute process; before the deadline the buyer can release and the seller can refund.
 
+## Storage retention
+
+Merchant, payment, escrow, and merchant-order records use a rolling 90-day
+Soroban TTL, renewed on writes and successful reads. The contract instance,
+including its admin, fee, and counters, is also extended to 90 days when
+accessed. This is ledger-based and approximate; records not accessed in a
+successful transaction may expire after about 90 days. Failed transactions
+roll back TTL changes. In particular, order-idempotency records are finite:
+after an old mapping expires, the contract may accept that order ID again.
+This contract is not a permanent payment archive.
+
 ## 📋 Prerequisites
 
 - [Rust](https://www.rust-lang.org/tools/install) (latest stable)
@@ -76,6 +87,7 @@ make test
 |---|---|
 | `initialize(admin, platform_fee)` | Set the admin and initial fee once |
 | `register_merchant(id, address, name)` | Add a merchant; admin authorization required |
+| `set_merchant_active(id, active)` | Activate or deactivate a merchant; admin authorization required |
 | `process_payment(payer, merchant_id, token, amount, order_id)` | Transfer payment and fee directly from payer; payer authorization required; a second payment for the same `(merchant_id, order_id)` is rejected |
 | `create_escrow(buyer, seller, token, amount, order_id, release_time)` | Transfer tokens into contract custody; buyer authorization required |
 | `release_escrow(id)` | Buyer may release before the deadline; after it, anyone may trigger release |
@@ -98,6 +110,7 @@ Each lifecycle event carries exactly one topic — the event name, published as 
 |---|---|
 | `initialized` | `(admin: Address, platform_fee: u32)` |
 | `merchant_registered` | `(merchant_id: String, merchant_address: Address)` |
+| `merchant_status_updated` | `(merchant_id: String, active: bool)` |
 | `payment_processed` | `PaymentProcessedEvent` map |
 | `escrow_created` | `EscrowCreatedEvent` map |
 | `escrow_released` | `EscrowReleasedEvent` map |
@@ -235,6 +248,9 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 🔗 Links
 
 - [Developer documentation](https://nexastellar.github.io/soroban-payment-gateway/)
+- [Changelog](CHANGELOG.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 - [Soroban Docs](https://soroban.stellar.org/docs)
 - [Stellar Network](https://stellar.org)
 - [Report Issues](https://github.com/NexaStellar/soroban-payment-gateway/issues)
@@ -243,8 +259,8 @@ The documentation site is maintained in [`docs/`](docs/). GitHub Pages must be e
 
 ## 🙏 Acknowledgments
 
-Built for the Stellar ecosystem. NexaStellar intends to apply this repository to the Drips Wave program; approval is pending.
+Built for the Stellar ecosystem. Scoped contribution tasks are drafted in [ISSUES.md](ISSUES.md).
 
 ---
 
-**Maintained by NexaStellar** | [Website](https://nexastellar.dev) | [GitHub](https://github.com/NexaStellar)
+**Maintained by NexaStellar** | [Organization](https://github.com/NexaStellar) | [Issues](https://github.com/NexaStellar/soroban-payment-gateway/issues)
